@@ -18,10 +18,12 @@ export function AuthenticatedBrokerageContact({ brokerageId }: { brokerageId: st
     supabase.rpc('get_public_brokerage_contact',{p_brokerage_id:brokerageId})
       .then(({data,error})=>{
         if(!active)return;
-        if(error){setError('We could not load this business contact. Please try again.');return;}
-        setPhone(typeof data==='string'?data:null);
-      })
-      .finally(()=>{if(active)setLoading(false)});
+        if(error){setError('We could not load this business contact. Please try again.');}
+        else setPhone(typeof data==='string'?data:null);
+        setLoading(false);
+      },()=>{
+        if(active){setError('We could not load this business contact. Please try again.');setLoading(false);}
+      });
     return()=>{active=false};
   },[user,brokerageId]);
 
