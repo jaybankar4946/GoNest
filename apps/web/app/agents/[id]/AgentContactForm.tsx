@@ -15,9 +15,9 @@ export function AgentContactForm({ agentName, phone, agentId }: { agentName: str
     event.preventDefault();
     if(!user){setError('Please sign in before contacting this professional.');return;}
     if (!phone) { setError('This agent has not published a WhatsApp contact number yet.'); return; }
-    const digits = phone.replace(/\\D/g, '');
+    const digits = phone.replace(/\D/g, '');
     if (!digits) { setError('The agent contact number is unavailable.'); return; }
-    const body = [`Hello ${agentName}, I found your profile on GoNest.`, '', `My name: ${name}`, `My phone: ${mobile}`, email ? `My email: ${email}` : '', '', message].filter(Boolean).join('\\n');
+    const body = [`Hello ${agentName}, I found your profile on GoNest.`, '', `My name: ${name}`, `My phone: ${mobile}`, email ? `My email: ${email}` : '', '', message].filter(Boolean).join('\n');
     window.open(`https://wa.me/${digits}?text=${encodeURIComponent(body)}`, '_blank', 'noopener,noreferrer');
   }
   if(authLoading)return <section id="contact-agent" className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">Checking your account…</section>;
