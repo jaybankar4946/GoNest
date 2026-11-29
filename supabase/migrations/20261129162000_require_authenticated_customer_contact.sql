@@ -7,8 +7,8 @@ drop policy if exists visits_insert_public on public.visits;
 drop policy if exists leads_insert_authenticated on public.leads;
 drop policy if exists visits_insert_authenticated on public.visits;
 
-revoke insert on table public.leads from anon;
-revoke insert on table public.visits from anon;
+revoke insert on table public.leads from public, anon;
+revoke insert on table public.visits from public, anon;
 grant insert on table public.leads to authenticated;
 grant insert on table public.visits to authenticated;
 
