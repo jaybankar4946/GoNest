@@ -74,7 +74,52 @@ export function ReferenceHomeDetail({slug}:{slug:string}) {
  </main><Footer/></>;
 }
 
-function BookingForm({home,slug,project,requestType,setRequestType,form,setForm,submit,sending,feedback,loading}:{home:string;slug:string;project:ProjectRow|null;requestType:"enquiry"|"site_visit";setRequestType:(v:"enquiry"|"site_visit")=>void;form:{name:string;phone:string;email:string;date:string;time:string;message:string;consent:boolean};setForm:(v:any)=>void;submit:(e:React.FormEvent)=>void;sending:boolean;feedback:string;loading:boolean}){
+function BookingForm({home,slug,project,requestType,setRequestType,form,setForm,submit,sending,feedback,loading}:{home:string;slug:string;project:ProjectRow|null;requestType:"enquiry"|"site_visit";setRequestType:(v:"enquiry"|"site_visit")=>void;form:{name:string;phone:string;email:string;date:string;time:string;message:string;consent:boolean};setForm:(v:any)=>void;submit:(e:React.FormEvent)=>void;sending:boolean;feedback:string;loading:boolean}) {
  const {user,loading:authLoading}=useAuth();
- return <div className="mt-4">{authLoading?<p className="text-sm text-slate-500">Checking your account…</p>:!user?<AuthRequiredPrompt nextPath={"/homes/"+slug+"?action="+(requestType==="site_visit"?"project-visit":"project-enquiry")+"#Booking-&-visits"} title={requestType==="site_visit"?"Sign in to request a visit":"Sign in to enquire about this project"} description="Create a free GoNest account or sign in first. You’ll return to this project reference afterwards."/>:<><div className="grid grid-cols-2 gap-2"><button type="button" onClick={()=>setRequestType("enquiry")} className={`rounded-xl px-3 py-3 text-sm font-bold ${requestType==="enquiry"?"bg-blue-700 text-white":"bg-slate-100 text-slate-700"}`}>Enquire</button><button type="button" onClick={()=>setRequestType("site_visit")} className={`rounded-xl px-3 py-3 text-sm font-bold ${requestType==="site_visit"?"bg-blue-700 text-white":"bg-slate-100 text-slate-700"}`}><CalendarDays size={15} className="mr-1 inline"/>Schedule visit</button></div><form onSubmit={submit} className="mt-4 space-y-3"><input required minLength={2} maxLength={100} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Full name" className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/><input required type="tel" minLength={10} maxLength={18} value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="Phone number" className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/><input type="email" maxLength={254} value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="Email (optional)" className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/>{requestType==="site_visit"&&<div className="space-y-2"><label className="block text-xs font-semibold text-slate-600">Preferred visit date<input required type="date" min={new Date().toISOString().slice(0,10)} max={new Date(Date.now()+90*86400000).toISOString().slice(0,10)} value={form.date} onChange={e=>setForm({...form,date:e.target.value})} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/></label><label className="block text-xs font-semibold text-slate-600">Preferred time<select value={form.time} onChange={e=>setForm({...form,time:e.target.value})} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"><option value="">Flexible</option>{["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00"].map(t=><option key={t} value={t}>{t}</option>)}</select></label></div>}<textarea maxLength={2000} rows={3} value={form.message} onChange={e=>setForm({...form,message:e.target.value})} placeholder="Budget, preferred flat or questions…" className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/><label className="flex items-start gap-2 text-xs leading-5 text-slate-600"><input required type="checkbox" checked={form.consent} onChange={e=>setForm({...form,consent:e.target.checked})} className="mt-1"/><span>I consent to GoNest using my details to respond and coordinate this request.</span></label><button disabled={sending||loading} className="w-full rounded-xl bg-blue-700 px-4 py-3.5 text-sm font-bold text-white disabled:opacity-60">{sending?"Submitting…":requestType==="site_visit"?"Request visit slot":"Send enquiry"}</button></form>{feedback&&<p role="status" className="mt-3 rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-700">{feedback}</p>}{!loading&&!project&&<p className="mt-3 text-xs leading-5 text-amber-800">This public project reference is not yet connected to a GoNest booking record. The form will explain this if submitted; no booking is created until the project is onboarded.</p>}</div></>}</div>
+ return (
+  <div className="mt-4">
+   {authLoading ? (
+    <p className="text-sm text-slate-500">Checking your account…</p>
+   ) : !user ? (
+    <AuthRequiredPrompt
+     nextPath={"/homes/"+slug+"?action="+(requestType==="site_visit"?"project-visit":"project-enquiry")+"#Booking-&-visits"}
+     title={requestType==="site_visit"?"Sign in to request a visit":"Sign in to enquire about this project"}
+     description="Create a free GoNest account or sign in first. You’ll return to this project reference afterwards."
+    />
+   ) : (
+    <div>
+     <div className="grid grid-cols-2 gap-2">
+      <button type="button" onClick={()=>setRequestType("enquiry")} className={`rounded-xl px-3 py-3 text-sm font-bold ${requestType==="enquiry"?"bg-blue-700 text-white":"bg-slate-100 text-slate-700"}`}>Enquire</button>
+      <button type="button" onClick={()=>setRequestType("site_visit")} className={`rounded-xl px-3 py-3 text-sm font-bold ${requestType==="site_visit"?"bg-blue-700 text-white":"bg-slate-100 text-slate-700"}`}><CalendarDays size={15} className="mr-1 inline"/>Schedule visit</button>
+     </div>
+     <form onSubmit={submit} className="mt-4 space-y-3">
+      <input required minLength={2} maxLength={100} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Full name" className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/>
+      <input required type="tel" minLength={10} maxLength={18} value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="Phone number" className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/>
+      <input type="email" maxLength={254} value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="Email (optional)" className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/>
+      {requestType==="site_visit" && (
+       <div className="space-y-2">
+        <label className="block text-xs font-semibold text-slate-600">Preferred visit date
+         <input required type="date" min={new Date().toISOString().slice(0,10)} max={new Date(Date.now()+90*86400000).toISOString().slice(0,10)} value={form.date} onChange={e=>setForm({...form,date:e.target.value})} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/>
+        </label>
+        <label className="block text-xs font-semibold text-slate-600">Preferred time
+         <select value={form.time} onChange={e=>setForm({...form,time:e.target.value})} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
+          <option value="">Flexible</option>
+          {["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00"].map(t=><option key={t} value={t}>{t}</option>)}
+         </select>
+        </label>
+       </div>
+      )}
+      <textarea maxLength={2000} rows={3} value={form.message} onChange={e=>setForm({...form,message:e.target.value})} placeholder="Budget, preferred flat or questions…" className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/>
+      <label className="flex items-start gap-2 text-xs leading-5 text-slate-600">
+       <input required type="checkbox" checked={form.consent} onChange={e=>setForm({...form,consent:e.target.checked})} className="mt-1"/>
+       <span>I consent to GoNest using my details to respond and coordinate this request.</span>
+      </label>
+      <button disabled={sending||loading} className="w-full rounded-xl bg-blue-700 px-4 py-3.5 text-sm font-bold text-white disabled:opacity-60">{sending?"Submitting…":requestType==="site_visit"?"Request visit slot":"Send enquiry"}</button>
+     </form>
+     {feedback && <p role="status" className="mt-3 rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-700">{feedback}</p>}
+     {!loading&&!project && <p className="mt-3 text-xs leading-5 text-amber-800">This public project reference is not yet connected to a GoNest booking record. No booking is created until the project is onboarded.</p>}
+    </div>
+   )}
+  </div>
+ );
 }
