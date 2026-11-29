@@ -83,3 +83,26 @@ $$;
 
 revoke all on function public.submit_project_enquiry(uuid,text,text,text,text,date,text,text,boolean) from public, anon;
 grant execute on function public.submit_project_enquiry(uuid,text,text,text,text,date,text,text,boolean) to authenticated;
+-- Brokerages are governance tables with direct access revoked. Return only the
+-- published business phone after verifying the caller is signed in.
+create or replace function public.get_public_brokerage_contact(p_brokerage_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+declare
+  v_phone text;
+begin
+  if auth.uid() is null then raise exception 'Sign in to view business contact details'; end if;
+  select b.public_business_phone into v_phone
+  from public.brokerages b
+  where b.id = p_brokerage_id
+    and b.is_sample = false
+    and b.source_id is not null
+    and b.verification_status in ('pending','verified');
+  return v_phone;
+end;
+$$;
+revoke all on function public.get_public_brokerage_contact(uuid) from public, anon;
+grant execute on function public.get_public_brokerage_contact(uuid) to authenticated;
