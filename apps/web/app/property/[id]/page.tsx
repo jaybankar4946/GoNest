@@ -110,7 +110,7 @@ export default async function PropertyPage({ params }: { params: Promise<{id:str
 
             {poster?.phone&&(
               <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20}}>
-                <AuthRequiredLink event="call_click" listingId={l.id} href={telHref(poster.phone)} nextPath={"/property/" + l.id + "#contact-form"} style={{padding:"10px 20px",borderRadius:9999,fontSize:13,fontWeight:600,color:"#fff",background:"#111"}}>Call</AuthRequiredLink>
+                <AuthRequiredLink event="call_click" listingId={l.id} href={telHref(poster.phone)} nextPath={"/property/" + l.id + "#overview"} style={{padding:"10px 20px",borderRadius:9999,fontSize:13,fontWeight:600,color:"#fff",background:"#111"}}>Call</AuthRequiredLink>
                 <AuthRequiredLink event="whatsapp_click" listingId={l.id} href={waHref(poster.phone,"Hi, I am interested in: " + l.title)} nextPath={"/property/" + l.id + "#contact-form"} target="_blank" rel="noopener noreferrer" style={{padding:"10px 20px",borderRadius:9999,fontSize:13,fontWeight:600,color:"#fff",background:"#25D366"}}>WhatsApp</AuthRequiredLink>
                 <SaveButton listingId={l.id}/>
                 <ShareButton title={l.title}/>
