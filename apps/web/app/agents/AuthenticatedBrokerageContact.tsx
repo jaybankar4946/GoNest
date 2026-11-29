@@ -15,11 +15,11 @@ export function AuthenticatedBrokerageContact({ brokerageId }: { brokerageId: st
     if(!user)return;
     let active=true;
     setLoading(true);setError('');
-    supabase.from('brokerages').select('public_business_phone').eq('id',brokerageId).eq('is_sample',false).not('source_id','is',null).in('verification_status',['pending','verified']).maybeSingle()
+    supabase.rpc('get_public_brokerage_contact',{p_brokerage_id:brokerageId})
       .then(({data,error})=>{
         if(!active)return;
         if(error){setError('We could not load this business contact. Please try again.');return;}
-        setPhone(data?.public_business_phone??null);
+        setPhone(typeof data==='string'?data:null);
       })
       .finally(()=>{if(active)setLoading(false)});
     return()=>{active=false};
