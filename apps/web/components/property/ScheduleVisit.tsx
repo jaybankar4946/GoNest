@@ -27,7 +27,7 @@ function explain(m: string) {
 }
 function ics(r: BookingResult) {
   const d = r.slot_date.replace(/-/g, ''), [h, m] = r.slot_time.split(':'), end = String(Number(h) + 1).padStart(2, '0');
-  const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GoNest//Visit//EN', 'BEGIN:VEVENT', `UID:${r.booking_ref}@gonest.in`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`, `DTSTART;TZID=Asia/Kolkata:${d}T${h}${m}00`, `DTEND;TZID=Asia/Kolkata:${d}T${end}${m}00`, `SUMMARY:Property visit: ${r.title.replace(/[,;\\n]/g, ' ')}`, `DESCRIPTION:Booking ${r.booking_ref}`, 'END:VEVENT', 'END:VCALENDAR'].join('\\r\\n');
+  const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GoNest//Visit//EN', 'BEGIN:VEVENT', `UID:${r.booking_ref}@gonest.in`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`, `DTSTART;TZID=Asia/Kolkata:${d}T${h}${m}00`, `DTEND;TZID=Asia/Kolkata:${d}T${end}${m}00`, `SUMMARY:Property visit: ${r.title.replace(/[,;\n]/g, ' ')}`, `DESCRIPTION:Booking ${r.booking_ref}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
   const a = document.createElement('a'); a.href = url; a.download = `${r.booking_ref}.ics`; a.click(); URL.revokeObjectURL(url);
 }
@@ -48,8 +48,8 @@ export function ScheduleVisit({ listingId, prefill }: { listingId: string; prefi
   const cells = useMemo(() => { const first = new Date(month.getFullYear(), month.getMonth(), 1), n = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate(); return [...Array(first.getDay()).fill(null), ...Array.from({ length: n }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1))] as (Date | null)[]; }, [month]);
   const isToday = date === iso(new Date()); const nowH = new Date().getHours();
   const slotState = (t: string) => booked.includes(t) ? 'taken' : isToday && Number(t.split(':')[0]) <= nowH ? 'past' : 'free';
-  const digits = phone.replace(/\\D/g, '').slice(-10);
-  const detailsError = name.trim().length < 2 ? 'Enter your full name.' : !/^[6-9]\\d{9}$/.test(digits) ? 'Enter a valid 10-digit mobile number.' : email && !/^\\S+@\\S+\\.\\S+$/.test(email) ? 'Enter a valid email or leave it empty.' : null;
+  const digits = phone.replace(/\D/g, '').slice(-10);
+  const detailsError = name.trim().length < 2 ? 'Enter your full name.' : !/^[6-9]\d{9}$/.test(digits) ? 'Enter a valid 10-digit mobile number.' : email && !/^\S+@\S+\.\S+$/.test(email) ? 'Enter a valid email or leave it empty.' : null;
   const confirm = async () => {
     if(!user){setErr('Please sign in to request a visit.');return;}
     setBusy(true); setErr(null);
