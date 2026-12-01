@@ -42,7 +42,8 @@ export default async function PropertyPage({ params }: { params: Promise<{id:str
   const ppsf=l.purpose==='sale'&&l.sqft?Math.round(l.price/l.sqft):null;
   const emiEst=l.purpose==='sale'?calcEMI(l.price*0.8,8.5,20):null;
   const imgs=[...(l.listing_images??[])].sort((a:any,b:any)=>a.sort_order-b.sort_order);
-  const city=l.city?.name??'';
+  const rawCity=l.city?.name??'';
+  const city=/hiranandani estate/i.test(l.locality?.name??'') && /mumbai/i.test(rawCity) ? 'Thane' : rawCity;
   const locality=l.locality?.name??'';
   const localitySlug=l.locality?.slug??'';
   const poster=l.poster as any;
@@ -80,7 +81,7 @@ export default async function PropertyPage({ params }: { params: Promise<{id:str
               {ppsf&&<span>₹{ppsf.toLocaleString('en-IN')} <span style={{fontWeight:400,color:'#6B7280'}}>per sq ft</span></span>}
               {emiEst&&<span>Est. ₹{emiEst.toLocaleString('en-IN')}/mo <span style={{fontWeight:400,color:'#6B7280'}}>EMI*</span></span>}
             </div>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,marginBottom:18,flexWrap:'wrap'}}><p style={{fontSize:12,color:'#6B7280',margin:0}}>Listed {timeAgo(l.published_at??l.created_at)} · {l.view_count} views · {l.saved_count??0} saves · Updated {timeAgo(l.updated_at)}{emiEst?<> · *Estimate with 20% down, 8.5% for 20 years. Adjust in the payment calculator.</>:null}</p><OwnerEditButton kind="listing" id={l.id} ownerId={l.posted_by}/></div>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,marginBottom:18,flexWrap:'wrap'}}><p style={{fontSize:12,color:'#6B7280',margin:0}}>Listed {timeAgo(l.published_at??l.created_at)} · {l.view_count} views{(l.saved_count??0)>0 ? ` · ${l.saved_count} saves` : ''} · Updated {timeAgo(l.updated_at)}{emiEst?<> · *Estimate with 20% down, 8.5% for 20 years. Adjust in the payment calculator.</>:null}</p><OwnerEditButton kind="listing" id={l.id} ownerId={l.posted_by}/></div>
             <DecisionSummary l={l} emi={emiEst}/>
             <ListingDecisionPanel
               kind={l.purpose === 'rent' ? 'rent' : 'sale'}
