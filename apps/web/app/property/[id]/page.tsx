@@ -15,6 +15,7 @@ import { ReviewsAndReport } from './ReviewsAndReport';
 import Link from 'next/link';
 import { ImageCarousel } from '@/components/property/ImageCarousel';
 import { ContactForms } from './ContactForms';
+import { AuthRequiredLink } from '@/components/auth/AuthRequiredAction';
 import { EMICalculator } from '@/components/transaction/EMICalculator';
 import { DocumentChecklist } from '@/components/transaction/DocumentChecklist';
 import { ListingDecisionPanel } from '@/components/property/ListingDecisionPanel';
@@ -109,8 +110,8 @@ export default async function PropertyPage({ params }: { params: Promise<{id:str
 
             {poster?.phone&&(
               <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20}}>
-                <TrackedLink event="call_click" listingId={l.id} href={telHref(poster.phone)} style={{padding:'10px 20px',borderRadius:9999,fontSize:13,fontWeight:600,color:'#fff',background:'#111'}}>Call</TrackedLink>
-                <TrackedLink event="whatsapp_click" external listingId={l.id} href={waHref(poster.phone,`Hi, I'm interested in: ${l.title}`)} style={{padding:'10px 20px',borderRadius:9999,fontSize:13,fontWeight:600,color:'#fff',background:'#25D366'}}>WhatsApp</TrackedLink>
+                <AuthRequiredLink event="call_click" listingId={l.id} href={telHref(poster.phone)} nextPath={"/property/" + l.id + "#overview"} style={{padding:"10px 20px",borderRadius:9999,fontSize:13,fontWeight:600,color:"#fff",background:"#111"}}>Call</AuthRequiredLink>
+                <AuthRequiredLink event="whatsapp_click" listingId={l.id} href={waHref(poster.phone,"Hi, I am interested in: " + l.title)} nextPath={"/property/" + l.id + "#contact-form"} target="_blank" rel="noopener noreferrer" style={{padding:"10px 20px",borderRadius:9999,fontSize:13,fontWeight:600,color:"#fff",background:"#25D366"}}>WhatsApp</AuthRequiredLink>
                 <SaveButton listingId={l.id}/>
                 <ShareButton title={l.title}/>
               </div>

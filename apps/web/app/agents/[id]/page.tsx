@@ -8,6 +8,7 @@ import { ScheduleVisit } from '@/components/property/ScheduleVisit';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { AgentContactForm } from './AgentContactForm';
+import { AuthRequiredLink } from '@/components/auth/AuthRequiredAction';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -43,8 +44,8 @@ export default async function AgentProfilePage({ params }: { params: Promise<{ i
               </div>
               {agent.bio && <p className="mt-5 max-w-3xl whitespace-pre-line text-sm leading-7 text-slate-600">{agent.bio}</p>}
               <div className="mt-6 flex flex-wrap gap-3">
-                {agent.phone && <a href={telHref(agent.phone)} className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">Call professional</a>}
-                {agent.phone && <a href={waHref(agent.phone, `Hi ${agent.full_name ?? ''}, I found your profile on GoNest and would like to enquire about your properties.`)} target="_blank" rel="noreferrer" className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700">WhatsApp</a>}
+                {agent.phone && <AuthRequiredLink href={telHref(agent.phone)} nextPath={"/agents/" + id + "#contact-agent"} className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700">Call professional</AuthRequiredLink>}
+                {agent.phone && <AuthRequiredLink href={waHref(agent.phone, "Hi " + (agent.full_name ?? "") + ", I found your profile on GoNest and would like to enquire about your properties.")} nextPath={"/agents/" + id + "#contact-agent"} target="_blank" rel="noreferrer" className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700">WhatsApp</AuthRequiredLink>}
               </div>
             </div>
           </div>
@@ -77,7 +78,7 @@ export default async function AgentProfilePage({ params }: { params: Promise<{ i
             </>
           )}
         </section>
-        <AgentContactForm agentName={agent.full_name ?? 'this professional'} phone={agent.phone ?? null} />
+        <AgentContactForm agentId={id} agentName={agent.full_name ?? 'this professional'} phone={agent.phone ?? null} />
       </main>
       <Footer />
     </>
