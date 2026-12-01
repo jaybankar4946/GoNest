@@ -37,7 +37,7 @@ export function ListingFacts({ l }: { l: ListingFull }) {
         [l.purpose === 'rent' ? 'Monthly rent' : 'Price', formatPrice(l.price, l.purpose)], ['Negotiable', l.price_negotiable ? 'Yes' : null],
         ['Maintenance', l.maintenance_monthly ? `${inr(l.maintenance_monthly)} per month` : null],
         ['Security deposit', l.security_deposit ? inr(l.security_deposit) : null],
-        ['Brokerage', l.brokerage && l.brokerage !== 'none' ? l.brokerage : l.brokerage === 'none' ? 'None' : null],
+        ['Brokerage', l.brokerage && l.brokerage !== 'none' ? l.brokerage : l.brokerage === 'none' ? (poster?.role === 'agent' ? 'Confirm with agent' : 'None stated by poster') : null],
         ['Available from', l.available_from ? date(l.available_from) : null]]} />
       {amenities.length > 0 && (
         <div style={{ marginBottom: 24 }}>
