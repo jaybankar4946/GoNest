@@ -33,7 +33,7 @@ export function ListingDecisionPanel(p:Props) {
   const [down,setDown]=useState(20), [rate,setRate]=useState(8.5), [years,setYears]=useState(20);
   const [priceAssumption,setPriceAssumption]=useState(p.price == null ? '' : String(p.price));
   const [income,setIncome]=useState(''), [commitments,setCommitments]=useState('');
-  const [stamp,setStamp]=useState('0'), [registration,setRegistration]=useState('0'), [brokerage,setBrokerage]=useState('0'), [other,setOther]=useState('0');
+  const [stamp,setStamp]=useState('0'), [registration,setRegistration]=useState('0'), [brokerage,setBrokerage]=useState(''), [other,setOther]=useState('0');
   const [monthlyRent,setMonthlyRent]=useState(String(p.price ?? 0)), [deposit,setDeposit]=useState(String(p.deposit ?? 0)), [monthlyMaintenance,setMonthlyMaintenance]=useState(String(p.maintenance ?? 0));
   const [leaseMonths,setLeaseMonths]=useState(11);
   const [booking,setBooking]=useState('0'), [builderCharges,setBuilderCharges]=useState(String(p.projectCharges ?? 0)), [gst,setGst]=useState('0');
