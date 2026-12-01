@@ -24,7 +24,7 @@ export function Footer() {
             </div>
           ))}
         </div>
-        <div className="border-t border-white/5 pt-6 text-sm flex flex-wrap items-center justify-between gap-3"><span>© 2020 GoNest · India</span><a href="mailto:info@gonest.in" className="hover:text-white transition-colors">info@gonest.in</a></div>
+        <div className="border-t border-white/5 pt-6 text-sm flex flex-wrap items-center justify-between gap-3"><span>© 2020–2026 GoNest · India</span><a href="mailto:info@gonest.in" className="hover:text-white transition-colors">info@gonest.in</a></div>
       </div>
     </footer>
   );
