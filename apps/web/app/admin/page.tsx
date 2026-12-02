@@ -4,11 +4,11 @@ import { useRouter } from 'next/navigation';
 import { Nav } from '@/components/layout/Nav';
 import { Footer } from '@/components/layout/Footer';
 import { useAuth } from '@/components/layout/AuthProvider';
-import { adminGetDirectoryAgents, adminUpdateDirectoryAgent, adminGetPendingBrokerages, adminGetSupplyFunnel, type SupplyFunnel, adminGetPendingListings, adminGetAllListings, adminGetBrokers, adminGetBrokerages, adminUpdateBrokerage, adminUpdateAgentProfile, adminGetAllLeads, adminGetAllVisits, adminGetStats, adminModerate, adminToggleFeatured, adminVerifyAgent, adminSetRole, adminGetReports, adminResolveReport, adminGetAuditLog, adminGetFunnel, adminGetLaunchInventoryDashboard, adminGetPendingProjects, adminGetAllProjects, adminReviewSubmission, adminReviewProjectUnit } from '@/lib/api';
+import { adminGetDirectoryAgents, adminUpdateDirectoryAgent, adminGetPendingBrokerages, adminGetSupplyFunnel, type SupplyFunnel, adminGetPendingListings, adminGetAllListings, adminGetBrokers, adminGetBrokerages, adminUpdateBrokerage, adminUpdateAgentProfile, adminGetAllLeads, adminGetAllVisits, adminGetStats, adminModerate, adminToggleFeatured, adminVerifyAgent, adminSetRole, adminGetReports, adminResolveReport, adminGetAuditLog, adminGetFunnel, adminGetLaunchInventoryDashboard, adminGetPendingProjects, adminGetAllProjects, adminReviewSubmission, adminReviewProjectUnit, adminUpdateHomepageProject } from '@/lib/api';
 import { imgUrl } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 import { formatPrice, timeAgo } from '@/lib/format';
-const TABS=['queue','projects','agencies','listings','supply','brokers','leads','visits','reports','audit','funnel'] as const;
+const TABS=['queue','homepage','projects','agencies','listings','supply','brokers','leads','visits','reports','audit','funnel'] as const;
 type Tab=typeof TABS[number];
 const SC: Record<string,string>={active:'#16A34A',pending_review:'#D97706',rejected:'#DC2626',draft:'#6B6B6B',archived:'#6B6B6B',new:'#2563EB',contacted:'#D97706',closed:'#16A34A',confirmed:'#16A34A',requested:'#D97706',completed:'#6B6B6B'};
 const SB=(c:string): React.CSSProperties=>({fontSize:11,fontWeight:500,padding:'3px 10px',borderRadius:9999,background:c+'18',color:c});
@@ -227,6 +227,36 @@ export default function AdminPage() {
               </div>
             ))}
           </div>
+        )}
+        {tab==='homepage'&&(
+          <section style={{display:'flex',flexDirection:'column',gap:12}}>
+            <div style={{padding:16,border:'1px solid #DDE7F7',background:'#F7FAFF',borderRadius:12}}>
+              <h2 style={{fontSize:17,fontWeight:750,color:'#111'}}>Homepage Management · New Projects</h2>
+              <p style={{fontSize:13,color:'#555',lineHeight:1.6,marginTop:5}}>Choose which verified, real project records appear in the homepage “Homes For You” collection. Set the display order (lower numbers appear first). Changes appear on the public homepage after saving.</p>
+              <p style={{fontSize:12,color:'#666',marginTop:8}}>{allProjects.filter((p:any)=>p.is_featured).length} featured · {allProjects.length} real projects available</p>
+            </div>
+            {allProjects.length===0&&<p style={{fontSize:13,color:'#666'}}>No real project records are available. Check project inventory and migration status.</p>}
+            <div style={{display:'grid',gap:9}}>
+              {allProjects.map((p:any)=>(
+                <article key={p.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap',padding:14,border:'1px solid #E5E7EB',borderRadius:12,background:p.is_featured?'#F8FBFF':'#fff'}}>
+                  <div style={{minWidth:220,flex:1}}>
+                    <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
+                      <p style={{fontSize:14,fontWeight:700,color:'#111'}}>{p.official_name}</p>
+                      {p.is_featured&&<span style={SB('#2563EB')}>ON HOMEPAGE</span>}
+                    </div>
+                    <p style={{fontSize:12,color:'#666',marginTop:3}}>{p.developer?.operating_brand??'Developer not linked'} · {[p.locality?.name,p.city?.name].filter(Boolean).join(', ')||p.public_address||'Location not recorded'}</p>
+                    <p style={{fontSize:11,color:'#777',marginTop:3}}>Project review: {p.verification_status} · {p.is_sample?'Sample record':'Real record'}</p>
+                  </div>
+                  <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
+                    <label style={{fontSize:11,color:'#666'}}>Order <input aria-label={'Homepage display order for '+p.official_name} type="number" min="0" step="1" value={p.homepage_display_order??0} onChange={e=>setAllProjects(old=>old.map(x=>x.id===p.id?{...x,homepage_display_order:Math.max(0,Number(e.target.value)||0)}:x))} style={{...INP,width:76,marginLeft:6}}/></label>
+                    <button disabled={busy||p.is_sample} onClick={async()=>{setBusy(true);try{await adminUpdateHomepageProject(p.id,!!p.is_featured,Number(p.homepage_display_order)||0);setAllProjects(await adminGetAllProjects());alert('Homepage order saved.');}catch(e){alert((e as any)?.message??'Could not save homepage order.');}finally{setBusy(false);}}} style={BTN('#475569')}>Save order</button>
+                    <button disabled={busy||p.is_sample||(!p.is_featured&&p.verification_status!=='verified')} title={!p.is_featured&&p.verification_status!=='verified'?'Verify the project record before featuring it':''} onClick={async()=>{const next=!p.is_featured;if(next&&!confirm('Feature this verified project on the public homepage? Confirm its public details and image are suitable.'))return;setBusy(true);try{await adminUpdateHomepageProject(p.id,next,Number(p.homepage_display_order)||0);setAllProjects(await adminGetAllProjects());}catch(e){alert((e as any)?.message??'Could not update homepage selection.');}finally{setBusy(false);}}} style={{...BTN(p.is_featured?'#6B7280':'#2563EB'),opacity:busy||(!p.is_featured&&p.verification_status!=='verified')?0.55:1}}>{p.is_featured?'Remove from homepage':'Feature on homepage'}</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <p style={{fontSize:11,color:'#777',lineHeight:1.6}}>Only verified, non-sample projects can be featured. This changes homepage placement only; it does not verify live unit availability or pricing.</p>
+          </section>
         )}
         {tab==='projects'&&(
           <section style={{display:'flex',flexDirection:'column',gap:12}}>
