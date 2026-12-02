@@ -354,12 +354,18 @@ export async function adminGetPendingProjects() {
   return data ?? [];
 }
 export async function adminGetAllProjects() {
-  const { data, error } = await supabase.from('real_estate_projects')
-    .select('id,official_name,public_address,rera_number,construction_status,inventory_status,verification_status,official_project_url,updated_at,is_sample,developer:developers(operating_brand),city:cities(name),locality:localities(name)')
-    .eq('is_sample', false)
-    .order('updated_at', { ascending: false });
+  const { data, error } = await supabase.rpc('admin_get_all_projects_for_homepage');
   if (error) throw error;
-  return data ?? [];
+  return (data ?? []) as any[];
+}
+
+export async function adminUpdateHomepageProject(id: string, featured: boolean, displayOrder: number) {
+  const { error } = await supabase.rpc('admin_set_homepage_project', {
+    p_project_id: id,
+    p_is_featured: featured,
+    p_display_order: Math.max(0, Math.trunc(displayOrder || 0)),
+  });
+  if (error) throw error;
 }
 
 export async function adminReviewSubmission(kind: 'project' | 'brokerage', id: string, decision: 'verified' | 'rejected', notes?: string) {
