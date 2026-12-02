@@ -7,6 +7,7 @@ import { DemoHomes } from '@/components/home/DemoHomes';
 import { HomeSearch } from './HomeSearch';
 import { HomeEMI } from './HomeEMI';
 import { getFeatured, getCities, getHomeStats, getPopularLocalities } from '@/lib/api';
+import { supabase } from '@/lib/supabase';
 import { THANE_TOP_AGENTS, businessMapsUrl } from '@/lib/thane-agents';
 import type { Metadata } from 'next';
 
@@ -32,7 +33,21 @@ const TRUST = [
   { icon: Flag, title: 'Report anything', items: ['Report button on every listing', 'Reasons include fake, wrong price, already sold', 'Owners can mark listings sold or rented'] },
 ];
 export default async function HomePage() {
-  const [featured, cities, stats, popular] = await Promise.all([getFeatured(6), getCities(), getHomeStats(), getPopularLocalities(8)]);
+  const [featured, cities, stats, popular, projectResult] = await Promise.all([
+    getFeatured(6),
+    getCities(),
+    getHomeStats(),
+    getPopularLocalities(8),
+    supabase
+      .from('real_estate_projects')
+      .select('id,official_name,public_address,configurations,published_price_min_inr,published_price_max_inr,construction_status,cover_image_url,gallery_image_urls,updated_at,city:cities!inner(name),locality:localities(name),developer:developers(operating_brand)')
+      .eq('is_sample', false)
+      .eq('city.name', 'Thane')
+      .not('official_project_url', 'is', null)
+      .order('updated_at', { ascending: false })
+      .limit(10),
+  ]);
+  const featuredProjects = projectResult.data ?? [];
   const strip = [
     { v: stats.listings, l: 'Live listings' },
     { v: stats.verified, l: 'Verified listings' },
@@ -148,48 +163,61 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* Hiranandani homes — Zillow-inspired recommendations carousel */}
+        {/* Featured New Projects collection */}
         <section className="bg-white py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
             <div className="mb-7 flex items-end justify-between gap-4">
               <div>
                 <p className="mb-2 text-xs font-bold uppercase tracking-widest text-blue-700">Featured collection · Thane</p>
                 <h2 className="text-3xl font-extrabold tracking-tight text-gray-950 sm:text-4xl" style={{ ...display, letterSpacing: '-0.03em' }}>Homes For You</h2>
-                <p className="mt-2 text-sm text-gray-600 sm:text-base">Explore Hiranandani Estate homes and project details.</p>
+                <p className="mt-2 text-sm text-gray-600 sm:text-base">Explore New Projects</p>
               </div>
-              <Link href="/search?q=Hiranandani" className="shrink-0 text-sm font-bold text-blue-700 hover:text-blue-900">See all homes →</Link>
+              <Link href="/projects" className="shrink-0 text-sm font-bold text-blue-700 hover:text-blue-900">See all homes →</Link>
             </div>
             <div className="-mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 sm:-mx-6 sm:px-6">
-              {[
-                { name: 'Villa Carino', config: '1 BHK', area: '438–453 sq ft carpet', location: 'Beside The Walk, Hiranandani Estate', image: 'https://www.houseofhiranandani.com/_next/image?q=75&url=%2Fvilla-carino-desk.jpg&w=1200', href: '/homes/villa-carino', status: 'Ready to move' },
-                { name: 'Solitaire', config: '1 BHK', area: '366–409 sq ft carpet', location: 'Hiranandani Estate, Thane West', image: 'https://jll-global-gdim-res.cloudinary.com/image/upload/t_ip-resi-v2-property-detail-web/v1623152189/IN/Horizon/Resi/Prod/JLL_Mumbai_Hiranandani_Solitaire_4300_EXT_1.jpg', href: '/homes/solitaire', status: 'Ready to move' },
-                { name: 'Delanna', config: '2 BHK', area: '698–703 sq ft carpet', location: 'Hiranandani Estate, Thane West', image: 'https://www.houseofhiranandani.com/_next/image?q=75&url=%2Fdelenna-new-desk-bnrx1up.jpg&w=1200', href: '/homes/delanna', status: 'Ready to move' },
-                { name: 'Aralia', config: '3 BHK', area: 'Area varies by published layout', location: 'Hiranandani Estate, Thane West', image: 'https://www.houseofhiranandani.com/banner-desk-aralia.jpg', href: '/homes/aralia', status: 'Ready to move' },
-                { name: 'Eagleridge Wing B', config: '2, 2.5 & 3 BHK', area: '641–999 sq ft', location: 'Hiranandani Estate, Thane West', image: 'https://www.hiranandani.com/img/hiranandani-estate-thane/eagleridge/eagleridge.jpg', href: '/homes/eagleridge-wing-b', status: 'Ready to move' },
-                { name: 'Villa Rica', config: '2 BHK', area: 'Area varies by unit', location: 'Hiranandani Estate, Thane', image: 'https://www.addressofchoice.com/aoc_assets/elevation/41837/Hiranandani_Villa_Rica_41837.jpeg', href: '/homes/villa-rica', status: 'Ready to move' },
-                { name: 'Hill Grange', config: 'Multiple configurations', area: 'Area varies by unit', location: 'Hiranandani Estate, Thane', image: 'https://im.proptiger.com/1/504452/6/44981810.jpeg', href: '/homes/hill-cranje', status: 'Ready to move' },
-                { name: 'Skylark Enclave', config: '2 & 3 BHK', area: 'Area varies by unit', location: 'Hiranandani Estate, Thane', image: 'https://imgcdn.houssed.com/assets/Files/Projects/8667/Project%20Image/a36f59f2e94b5b11eb1ae0ef11593f51.webp', href: '/homes/skylark-enclave', status: 'Ready to move' },
-                { name: 'Rodas Enclave – Annora', config: 'Multiple configurations', area: 'Area varies by unit', location: 'Hiranandani Estate, Thane', image: 'https://is1-2.housingcdn.com/4f2250e8/599b97385ee7ee2cb1a25c7afe2efe00/v5/fs/hiranandani_rodas_enclave_annora-hiranandani_estate-thane-hiranandani_developers_pvt_ltd.jpg', href: '/homes/annora', status: 'Ready to move' },
-                { name: 'Villa Nebula', config: 'Multiple configurations', area: 'Area varies by unit', location: 'Hiranandani Estate, Thane', image: 'https://www.ghar.tv/projectimages/9057/photo-91412.jpg', href: '/homes/villa-nebula', status: 'Ready to move' },
-              ].map(home => (
-                <article key={home.href} className="w-[278px] shrink-0 snap-start overflow-hidden rounded-2xl border border-gray-200 bg-white transition hover:-translate-y-0.5 hover:shadow-lg sm:w-[310px]">
-                  <Link href={home.href} className="block">
-                    <div className="relative h-48 bg-gray-100">
-                      <img src={home.image} alt={home.name + ', Hiranandani Estate'} loading="lazy" className="h-full w-full object-cover" />
-                      <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-gray-800 shadow-sm">{home.status}</span>
-                    </div>
-                    <div className="p-4">
-                      <h3 className="text-lg font-extrabold text-gray-950">{home.name}</h3>
-                      <p className="mt-1 min-h-10 text-sm text-gray-600">{home.location}</p>
-                      <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-gray-800">
-                        <span className="rounded-md bg-gray-100 px-2.5 py-1.5">{home.config}</span>
-                        <span className="rounded-md bg-gray-100 px-2.5 py-1.5">{home.area}</span>
+              {featuredProjects.map((project: any) => {
+                const city = Array.isArray(project.city) ? project.city[0] : project.city;
+                const locality = Array.isArray(project.locality) ? project.locality[0] : project.locality;
+                const developer = Array.isArray(project.developer) ? project.developer[0] : project.developer;
+                const location = [locality?.name, city?.name].filter(Boolean).join(', ') || project.public_address || 'Location details pending';
+                const configurations = Array.isArray(project.configurations)
+                  ? project.configurations.map((item: any) => typeof item === 'string' ? item : item?.label || item?.configuration || item?.name || '').filter(Boolean).join(' · ')
+                  : '';
+                const price = project.published_price_min_inr != null
+                  ? 'From ₹' + Number(project.published_price_min_inr).toLocaleString('en-IN')
+                  : project.published_price_max_inr != null
+                    ? 'Up to ₹' + Number(project.published_price_max_inr).toLocaleString('en-IN')
+                    : 'Request current price';
+                const image = project.cover_image_url || project.gallery_image_urls?.[0];
+                const status = project.construction_status === 'completed'
+                  ? 'Completed'
+                  : project.construction_status === 'under_construction'
+                    ? 'Under construction'
+                    : project.construction_status === 'upcoming'
+                      ? 'Upcoming'
+                      : 'Status to confirm';
+                return (
+                  <article key={project.id} className="w-[278px] shrink-0 snap-start overflow-hidden rounded-2xl border border-gray-200 bg-white transition hover:-translate-y-0.5 hover:shadow-lg sm:w-[310px]">
+                    <Link href={'/projects/' + project.id} className="block">
+                      <div className="relative h-48 bg-gray-100">
+                        {image
+                          ? <img src={image} alt={project.official_name + ' project'} loading="lazy" className="h-full w-full object-cover" />
+                          : <div className="flex h-full items-center justify-center text-sm text-gray-400">Project image coming soon</div>}
+                        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-gray-800 shadow-sm">{status}</span>
                       </div>
-                      <span className="mt-4 inline-flex text-sm font-bold text-blue-700">View details →</span>
-                    </div>
-                  </Link>
-                </article>
-              ))}
+                      <div className="p-4">
+                        <h3 className="text-lg font-extrabold text-gray-950">{project.official_name}</h3>
+                        <p className="mt-1 min-h-10 text-sm text-gray-600">{location}</p>
+                        <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-gray-800">
+                          <span className="rounded-md bg-gray-100 px-2.5 py-1.5">{configurations || developer?.operating_brand || 'New project'}</span>
+                          <span className="rounded-md bg-gray-100 px-2.5 py-1.5">{price}</span>
+                        </div>
+                        <span className="mt-4 inline-flex text-sm font-bold text-blue-700">View details →</span>
+                      </div>
+                    </Link>
+                  </article>
+                );
+              })}
             </div>
             <p className="mt-2 text-xs leading-5 text-gray-500">Project reference information. Prices and individual unit availability are not assumed; confirm the exact unit, documents and current status before making a decision.</p>
           </div>
