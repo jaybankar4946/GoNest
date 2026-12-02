@@ -38,14 +38,7 @@ export default async function HomePage() {
     getCities(),
     getHomeStats(),
     getPopularLocalities(8),
-    supabase
-      .from('real_estate_projects')
-      .select('id,official_name,public_address,configurations,published_price_min_inr,published_price_max_inr,construction_status,cover_image_url,gallery_image_urls,updated_at,city:cities!inner(name),locality:localities(name),developer:developers(operating_brand)')
-      .eq('is_sample', false)
-      .eq('city.name', 'Thane')
-      .not('official_project_url', 'is', null)
-      .order('updated_at', { ascending: false })
-      .limit(10),
+    supabase.rpc('get_homepage_featured_projects', { p_city_name: 'Thane', p_limit: 10 }),
   ]);
   const featuredProjects = projectResult.data ?? [];
   const strip = [
