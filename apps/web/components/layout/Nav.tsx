@@ -7,7 +7,6 @@ import { MessageSquare, Home, Heart, User, Plus, Menu, X, LogOut, LayoutDashboar
 import { useAuth } from './AuthProvider';
 
 const LINKS = [
-  { href: '/buy', label: 'Buy' },
   { href: '/rent', label: 'Rent' },
   { href: '/projects', label: 'New Projects' },
   { href: '/agents', label: 'Agents' },
