@@ -38,7 +38,7 @@ export function SearchResults({ cities, init }: { cities: City[]; init: Record<s
   const [localities, setLocalities] = useState<Locality[]>([]);
   const [f, setF] = useState({
     q:       init.q       ?? '',
-    purpose: init.purpose ?? '',
+    purpose: init.purpose ?? 'rent',
     cityId:  init.city    ?? '',
     localityId: init.locality ?? '',
     pincode: init.pin ?? '',
