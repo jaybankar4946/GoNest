@@ -40,7 +40,7 @@ export function Nav() {
   };
 
   return (
-    <header style={{ position: 'sticky', top: 0, zIndex: 50, background: '#fff', borderBottom: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}>
+    <header style={{ position: 'sticky', top: 0, zIndex: 50, background: '#fbfcfa', borderBottom: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 20px', display: 'flex', alignItems: 'center', height: 68, gap: 8 }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, order: 2 }}>
           <span style={{ width: 34, height: 34, borderRadius: 12, background: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}><Home size={17} color="#fff" /><span style={{ position: 'absolute', top: -3, right: -3, width: 11, height: 11, borderRadius: '50%', background: '#34D399', border: '2px solid #fff' }} /></span>
@@ -57,7 +57,7 @@ export function Nav() {
           )}
         </nav>
         <div style={{ alignItems: 'center', gap: 6, flex: 1, order: 3, justifyContent: 'flex-end' }} className="hidden md:flex">
-          <Link href="/list-with-gonest" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 12, fontSize: 13, fontWeight: 600, color: '#fff', background: 'var(--primary)', marginRight: 4, whiteSpace: 'nowrap' }}><Plus size={14} /> List with GoNest</Link>
+          <Link href="/list-with-gonest" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 12, fontSize: 13, fontWeight: 600, color: '#fff', background: 'var(--primary)', marginRight: 4, whiteSpace: 'nowrap' }}><Plus size={14} /> List your flat free</Link>
           <NotificationBell />
           <Link href="/saved" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '50%' }} onMouseOver={e => (e.currentTarget.style.background = 'var(--gray-1)')} onMouseOut={e => (e.currentTarget.style.background = 'transparent')}><Heart size={18} color="#3a3a3a" /></Link>
           {user ? (
