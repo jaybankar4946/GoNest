@@ -20,6 +20,10 @@ const sel: React.CSSProperties = {padding:'10px 16px',borderRadius:12,fontSize:1
 export function SearchResults({ cities, init }: { cities: City[]; init: Record<string,string> }) {
   const { user } = useAuth();
   const [text, setText] = useState(init.q ?? '');
+  const [stayLength, setStayLength] = useState<'long'|'mid'|'short'>('long');
+  const [renterType, setRenterType] = useState('');
+  const [posterType, setPosterType] = useState('');
+  const [mobileFilters, setMobileFilters] = useState(false);
   const runText = () => { const t = parseQuery(text); setF(p => ({ ...p, q: t.q, purpose: p.purpose || 'rent', beds: t.beds ?? '', type: t.type ?? '', max: t.maxPrice ? String(t.maxPrice) : '', min: t.minPrice ? String(t.minPrice) : '' })); };
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [results, setResults] = useState<ListingFull[]>([]);
@@ -112,6 +116,8 @@ export function SearchResults({ cities, init }: { cities: City[]; init: Record<s
   };
 
   const hasMore = results.length < total;
+  const rentalTerms = { long: '11 months, 6-month lock-in', mid: '1 month rent + 1 month deposit', short: 'Prepaid rent + processing fee, no deposit' };
+  const rentalResults = results.filter((item:any) => (!posterType || item.poster_type === posterType || item.poster?.role === posterType) && (!renterType || `${item.title} ${item.description ?? ''} ${item.property_type}`.toLowerCase().includes(renterType.toLowerCase())));
 
   const viewBtn = (v: typeof view, Icon: any, label: string) => (
     <button onClick={()=>setView(v)}
@@ -133,6 +139,7 @@ export function SearchResults({ cities, init }: { cities: City[]; init: Record<s
   return (
     <div style={{background:'#F9FAFB',minHeight:'70vh'}}>
     <main style={{maxWidth:f.purpose ? 'none' : 1200,margin:'0 auto',padding:f.purpose ? '20px 16px 32px' : '36px 24px'}}>
+      {f.purpose === 'rent' && <section style={{marginBottom:18,background:'#fff',border:'1px solid #E5E7EB',borderRadius:18,padding:16}}><p style={{fontSize:12,fontWeight:800,letterSpacing:'.08em',color:'var(--primary)',marginBottom:10}}>CHOOSE YOUR STAY</p><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8}}>{([['long','1 year+'],['mid','3–6 months'],['short','1–3 months']] as const).map(([key,label])=><button key={key} type="button" onClick={()=>{setStayLength(key);track('filter_used',undefined,{filter:'stay_length',value:key});}} style={{textAlign:'left',padding:12,borderRadius:12,border:stayLength===key?'2px solid var(--primary)':'1px solid var(--border)',background:stayLength===key?'var(--gray-1)':'#fff'}}><strong style={{display:'block',fontSize:14}}>{label}</strong><span style={{display:'block',fontSize:11,color:'var(--gray-4)',marginTop:4}}>{{long:'11 months, 6-month lock-in',mid:'1 month rent + 1 month deposit',short:'Prepaid rent + processing fee, no deposit'}[key]}</span></button>)}</div><p style={{fontSize:11,color:'var(--gray-4)',marginTop:10}}>Terms are indicative; confirm the agreement, deposit and applicable legal requirements with the owner.</p></section>}
       <div style={{display:'flex',gap:10,flexWrap:'wrap',marginBottom:18,alignItems:'center',background:'#fff',border:'1px solid #E5E7EB',borderRadius:20,padding:14,boxShadow:'var(--shadow-sm)'}}>
         <input value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>e.key==='Enter'&&runText()} onBlur={runText}
           placeholder="e.g. 2 BHK apartment in Thane under 1 crore" style={{...sel,minWidth:260,flex:'1 1 260px',cursor:'text',background:'#fff'}} />
@@ -144,6 +151,7 @@ export function SearchResults({ cities, init }: { cities: City[]; init: Record<s
           <option value="">Any BHK</option>
           {['1','2','3','4'].map(n=><option key={n} value={n}>{n}+ BHK</option>)}
         </select>
+        <select style={sel} value={f.furnishing} onChange={e=>upd('furnishing',e.target.value)}><option value="">Any furnishing</option><option value="unfurnished">Unfurnished</option><option value="semi-furnished">Semi-furnished</option><option value="fully-furnished">Fully furnished</option></select>
         <select style={sel} value={f.type} onChange={e=>upd('type',e.target.value)}>
           <option value="">Any type</option>
           {['apartment','villa','house','plot','studio','office','shop','warehouse','commercial'].map(t=>(
@@ -169,6 +177,7 @@ export function SearchResults({ cities, init }: { cities: City[]; init: Record<s
         </div>
       </div>
 
+      {f.purpose === 'rent' && <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:14}}><select aria-label="Who it is for" style={sel} value={renterType} onChange={e=>{setRenterType(e.target.value);track('filter_used',undefined,{filter:'renter_type',value:e.target.value});}}><option value="">Who it’s for</option>{['Family','Bachelors','Corporate','Students'].map(x=><option key={x} value={x}>{x}</option>)}</select><select aria-label="Owner or agent" style={sel} value={posterType} onChange={e=>{setPosterType(e.target.value);track('filter_used',undefined,{filter:'poster_type',value:e.target.value});}}><option value="">Owner or agent</option><option value="owner">Owner</option><option value="agent">Agent</option></select></div>}
       {savedMsg&&<p role="status" style={{fontSize:13,color:'#065F46',background:'#ECFDF5',padding:'8px 12px',borderRadius:10,marginBottom:12}}>{savedMsg} <a href="/saved-searches" style={{textDecoration:'underline'}}>View saved searches</a></p>}
       <p style={{fontSize:13,color:'var(--gray-4)',marginBottom:12}}>
         {loading ? 'Searching…' : `${total} ${total===1?'property':'properties'} found`}
@@ -182,7 +191,7 @@ export function SearchResults({ cities, init }: { cities: City[]; init: Record<s
           <button type="button" onClick={() => load()} style={{padding:'10px 18px',borderRadius:12,background:'#1D4ED8',color:'#fff',fontSize:13,fontWeight:700}}>Try search again</button>
         </div>
       )}
-      {!loading && !loadError && results.length === 0 && (
+      {!loading && !loadError && rentalResults.length === 0 && (
         <div style={{textAlign:'center',padding:'64px 24px',background:'#fff',border:'1px solid #E5E7EB',borderRadius:24}}>
           <div style={{width:56,height:56,margin:'0 auto 18px',display:'grid',placeItems:'center',borderRadius:16,background:'#EFF6FF',color:'#1D4ED8',fontSize:26}}>⌂</div>
           <p style={{fontSize:22,fontWeight:800,marginBottom:8,color:'#111827'}}>
@@ -202,26 +211,26 @@ export function SearchResults({ cities, init }: { cities: City[]; init: Record<s
       {view === 'list' && (
         <>
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:'36px 20px'}}>
-            {results.map(l=><div key={l.id} onMouseEnter={() => setActiveListingId(l.id)} onFocus={() => setActiveListingId(l.id)}><PropertyCard listing={l} onQuickView={setQuickViewId} isSaved={saved.has(l.id)} onToggle={toggle} /><Link href={`/property/${l.id}#decision-intelligence`} className="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-800 hover:bg-blue-100">Home Finder · Calculate true cost & affordability</Link></div>)}
+            {rentalResults.map(l=><div key={l.id} onMouseEnter={() => setActiveListingId(l.id)} onFocus={() => setActiveListingId(l.id)}><PropertyCard listing={l} onQuickView={setQuickViewId} isSaved={saved.has(l.id)} onToggle={toggle} /><Link href={`/property/${l.id}#decision-intelligence`} className="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-800 hover:bg-blue-100">Home Finder · Calculate true cost & affordability</Link></div>)}
           </div>
           <LoadMoreBtn />
         </>
       )}
 
-      {view === 'map' && results.length > 0 && (
+      {view === 'map' && rentalResults.length > 0 && (
         <div style={{height:600}}>
-          <MapView listings={results} activeListingId={activeListingId} onSelect={(l)=>{setActiveListingId(l.id);setQuickViewId(l.id);}} />
+          <MapView listings={rentalResults} activeListingId={activeListingId} onSelect={(l)=>{setActiveListingId(l.id);setQuickViewId(l.id);}} />
         </div>
       )}
 
-      {view === 'split' && results.length > 0 && (
+      {view === 'split' && rentalResults.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] gap-4 items-start">
           <div style={{position:'sticky',top:84,height:'calc(100vh - 104px)',minHeight:560,order:1}} className="hidden lg:block">
             <MapView listings={results} activeListingId={activeListingId} onSelect={(l)=>{setActiveListingId(l.id);setQuickViewId(l.id);}} />
           </div>
           <div style={{minWidth:0,order:2}}>
             <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:'20px 14px'}}>
-              {results.map(l=><div key={l.id}><PropertyCard listing={l} onQuickView={setQuickViewId} isSaved={saved.has(l.id)} onToggle={toggle} /><Link href={`/property/${l.id}#decision-intelligence`} className="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-800 hover:bg-blue-100">Home Finder · Calculate true cost & affordability</Link></div>)}
+              {rentalResults.map(l=><div key={l.id}><PropertyCard listing={l} onQuickView={setQuickViewId} isSaved={saved.has(l.id)} onToggle={toggle} /><Link href={`/property/${l.id}#decision-intelligence`} className="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-800 hover:bg-blue-100">Home Finder · Calculate true cost & affordability</Link></div>)}
             </div>
             <LoadMoreBtn />
             <div className="lg:hidden" style={{marginTop:20,height:460}}>
