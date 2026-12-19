@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     safe<{ id: string; updated_at: string }>(() => supabase.from('profiles').select('id,updated_at').eq('role', 'agent').eq('agent_verified', true).not('rera_number', 'is', null).limit(2000)),
   ]);
   const pages: [string, Entry['changeFrequency'], number][] = [
-    ['', 'daily', 1], ['/buy', 'hourly', 0.9], ['/rent', 'hourly', 0.9], ['/projects', 'daily', 0.8], ['/agents', 'daily', 0.8],
+    ['', 'daily', 1], ['/rent', 'hourly', 0.9], ['/projects', 'daily', 0.8], ['/agents', 'daily', 0.8],
     ['/builders', 'weekly', 0.7], ['/list-with-gonest', 'weekly', 0.8], ['/about', 'monthly', 0.5], ['/emi', 'monthly', 0.5],
     ['/privacy', 'yearly', 0.2], ['/terms', 'yearly', 0.2],
   ];
