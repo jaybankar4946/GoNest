@@ -137,9 +137,7 @@ export function SearchResults({ cities, init }: { cities: City[]; init: Record<s
         <input value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>e.key==='Enter'&&runText()} onBlur={runText}
           placeholder="e.g. 2 BHK apartment in Thane under 1 crore" style={{...sel,minWidth:260,flex:'1 1 260px',cursor:'text',background:'#fff'}} />
         <select style={sel} value={f.purpose} onChange={e=>upd('purpose',e.target.value)}>
-          <option value="">Buy or Rent</option>
-          <option value="sale">Buy</option>
-          <option value="rent">Rent</option>
+          <option value="rent">Rent homes</option>
         </select>
         <select style={sel} value={f.cityId} onChange={e=>updateCity(e.target.value)}>
           <option value="">Any city</option>
