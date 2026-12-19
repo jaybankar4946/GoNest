@@ -20,7 +20,7 @@ const sel: React.CSSProperties = {padding:'10px 16px',borderRadius:12,fontSize:1
 export function SearchResults({ cities, init }: { cities: City[]; init: Record<string,string> }) {
   const { user } = useAuth();
   const [text, setText] = useState(init.q ?? '');
-  const runText = () => { const t = parseQuery(text); setF(p => ({ ...p, q: t.q, purpose: t.purpose ?? p.purpose, beds: t.beds ?? '', type: t.type ?? '', max: t.maxPrice ? String(t.maxPrice) : '', min: t.minPrice ? String(t.minPrice) : '' })); };
+  const runText = () => { const t = parseQuery(text); setF(p => ({ ...p, q: t.q, purpose: p.purpose || 'rent', beds: t.beds ?? '', type: t.type ?? '', max: t.maxPrice ? String(t.maxPrice) : '', min: t.minPrice ? String(t.minPrice) : '' })); };
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [results, setResults] = useState<ListingFull[]>([]);
   const [total,   setTotal]   = useState(0);
@@ -136,11 +136,6 @@ export function SearchResults({ cities, init }: { cities: City[]; init: Record<s
       <div style={{display:'flex',gap:10,flexWrap:'wrap',marginBottom:18,alignItems:'center',background:'#fff',border:'1px solid #E5E7EB',borderRadius:20,padding:14,boxShadow:'var(--shadow-sm)'}}>
         <input value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>e.key==='Enter'&&runText()} onBlur={runText}
           placeholder="e.g. 2 BHK apartment in Thane under 1 crore" style={{...sel,minWidth:260,flex:'1 1 260px',cursor:'text',background:'#fff'}} />
-        <select style={sel} value={f.purpose} onChange={e=>upd('purpose',e.target.value)}>
-          <option value="">Buy or Rent</option>
-          <option value="sale">Buy</option>
-          <option value="rent">Rent</option>
-        </select>
         <select style={sel} value={f.cityId} onChange={e=>updateCity(e.target.value)}>
           <option value="">Any city</option>
           {cities.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
