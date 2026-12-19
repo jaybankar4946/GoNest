@@ -1,5 +1,11 @@
 import type { NextConfig } from 'next';
 const config: NextConfig = {
+  async redirects() {
+    return [
+      { source: '/buy', destination: '/rent', permanent: false },
+      { source: '/buy/:path*', destination: '/rent', permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: '/(.*)', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },
