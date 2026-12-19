@@ -20,7 +20,7 @@ export function PropertyCard({ listing: l, isSaved, onToggle, onQuickView }: Pro
   const [hover, setHover] = useState(false);
   const city = (l.city as any)?.name ?? '';
   const loc = (l.locality as any)?.name ?? '';
-  const badge = BADGE[l.verification_level];
+  const badge = !l.is_sample ? BADGE[l.verification_level] : undefined;
   const ppsf = l.purpose === 'sale' && l.sqft ? Math.round(l.price / l.sqft) : null;
   const sub = l.bedrooms > 0 ? `${bhkLabel(l.bedrooms, l.property_type)} ${capitalize(l.property_type)}` : capitalize(l.property_type);
 
