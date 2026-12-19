@@ -56,7 +56,7 @@ export function Nav() {
           )}
         </nav>
         <div style={{ alignItems: 'center', gap: 6, flex: 1, order: 3, justifyContent: 'flex-end' }} className="hidden md:flex">
-          <Link href="/list-with-gonest" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 12, fontSize: 13, fontWeight: 600, color: '#fff', background: 'var(--primary)', marginRight: 4, whiteSpace: 'nowrap' }}><Plus size={14} /> List your flat free</Link>
+          <Link href="/list-with-gonest/quick" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 12, fontSize: 13, fontWeight: 600, color: '#fff', background: 'var(--primary)', marginRight: 4, whiteSpace: 'nowrap' }}><Plus size={14} /> List your flat free</Link>
           <NotificationBell />
           <Link href="/saved" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '50%' }} onMouseOver={e => (e.currentTarget.style.background = 'var(--gray-1)')} onMouseOut={e => (e.currentTarget.style.background = 'transparent')}><Heart size={18} color="#3a3a3a" /></Link>
           {user ? (
