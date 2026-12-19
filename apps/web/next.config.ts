@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next';
-const config: NextConfig = {
+const config: NextConfig = {\n  async redirects() {\n    return [{ source: '/buy', destination: '/rent', statusCode: 302 }, { source: '/buy/:path*', destination: '/rent', statusCode: 302 }];\n  },
   async headers() {
     return [{ source: '/(.*)', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },
