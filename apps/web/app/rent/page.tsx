@@ -1,9 +1,5 @@
 import { Nav } from '@/components/layout/Nav';
 import { Footer } from '@/components/layout/Footer';
-import { SearchResults } from '../search/SearchResults';
-import { getCities } from '@/lib/api';
-export const revalidate = 60;
-export const metadata = { title: 'Rent Property in India' };
-export default async function RentPage() {
-  return (<><Nav /><SearchResults cities={await getCities()} init={{purpose:'rent'}} /><Footer /></>);
-}
+import { RentExperience } from './RentExperience';
+export const metadata={title:'Rent homes in Thane | GoNest',description:'Explore rental homes in Thane by stay length, budget and area with clear move-in costs.'};
+export default function RentPage(){return <><Nav/><RentExperience/><Footer/></>;}
