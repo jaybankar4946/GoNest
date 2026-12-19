@@ -8,7 +8,7 @@ export const imgUrl = (path: string) =>
 
 const CARD = `id,title,price,purpose,property_type,bedrooms,bathrooms,sqft,pincode,neighbourhood,
   verification_level,status,featured,view_count,lead_count,price_negotiable,
-  furnishing,created_at,published_at,latitude,longitude,is_sample,
+  furnishing,created_at,published_at,updated_at,available_from,security_deposit,poster_type,latitude,longitude,is_sample,
   city:cities(id,name,slug),locality:localities(id,name,slug,latitude,longitude),
   listing_images(id,storage_path,sort_order,is_cover)`;
 
@@ -66,6 +66,7 @@ export async function searchListings(p: SearchParams = {}) {
   if (p.maxArea) q = q.lte('sqft', p.maxArea);
   if (p.amenities?.length) q = q.contains('amenities', p.amenities);
   if (p.availability === 'now') q = q.lte('available_from', new Date().toISOString().slice(0,10));
+  else if (p.availability && /^\\d{4}-\\d{2}-\\d{2}$/.test(p.availability)) q = q.lte('available_from', p.availability);
   if (p.availability === '30') q = q.gte('available_from', new Date().toISOString().slice(0,10)).lte('available_from', new Date(Date.now()+30*86400000).toISOString().slice(0,10));
   if (p.availability === '90') q = q.gte('available_from', new Date().toISOString().slice(0,10)).lte('available_from', new Date(Date.now()+90*86400000).toISOString().slice(0,10));
   if (p.propertyType) q = q.eq('property_type', p.propertyType);
