@@ -116,6 +116,7 @@ export default async function PropertyPage({ params }: { params: Promise<{id:str
                 <ShareButton title={l.title}/>
               </div>
             )}
+            {l.purpose==='rent'&&<section style={{margin:'24px 0',padding:18,border:'1px solid #E5E7EB',borderRadius:16,background:'#fff'}}><h2 style={{fontSize:19,fontWeight:800,marginBottom:12}}>Move-in costs</h2><table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}><tbody>{[['Monthly rent',formatPrice(l.price,'rent')],['Refundable deposit',l.security_deposit!=null?formatPrice(l.security_deposit,'rent'):'Not provided'],['Other fees',l.brokerage??'Confirm with owner'],['Agreement and paperwork','Confirm applicable Maharashtra requirements']].map(([label,value])=><tr key={label}><td style={{padding:'10px 4px',borderBottom:'1px solid #E5E7EB',color:'#6B7280'}}>{label}</td><td style={{padding:'10px 4px',borderBottom:'1px solid #E5E7EB',textAlign:'right',fontWeight:600}}>{value}</td></tr>)}</tbody></table><p style={{fontSize:12,color:'#6B7280',marginTop:10}}>Total upfront amount: confirm once all fees and agreement costs are known.</p><h3 style={{fontSize:15,fontWeight:800,margin:'18px 0 6px'}}>House rules and society</h3><p style={{fontSize:13,color:'#6B7280'}}>Pets, bachelor occupancy, visitor rules and society details: not provided in this listing. Confirm directly before paying a deposit.</p><p style={{fontSize:12,color:'#6B7280',marginTop:12}}>Rental agreements and police intimation must follow applicable Maharashtra rules. Seek legal advice where requirements are unclear.</p></section>}
             <DetailMap listing={l}/>
             {(l as any).video_url&&<video src={(l as any).video_url} controls style={{width:'100%',borderRadius:12,marginBottom:24}}/>}
 
@@ -139,7 +140,7 @@ export default async function PropertyPage({ params }: { params: Promise<{id:str
           </div>
 
           {/* Right col — contact panel */}
-          <ContactForms listingId={l.id}/>
+          <div id="contact" style={{scrollMarginTop:100}}><ContactForms listingId={l.id}/></div>
         </div>
 
         <ReviewsAndReport listingId={l.id}/>
