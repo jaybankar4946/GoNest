@@ -143,6 +143,7 @@ export function SearchResults({ cities, init }: { cities: City[]; init: Record<s
       <div style={{display:'flex',gap:10,flexWrap:'wrap',marginBottom:18,alignItems:'center',background:'#fff',border:'1px solid #E5E7EB',borderRadius:20,padding:14,boxShadow:'var(--shadow-sm)'}}>
         <input value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>e.key==='Enter'&&runText()} onBlur={runText}
           placeholder="e.g. 2 BHK apartment in Thane under 1 crore" style={{...sel,minWidth:260,flex:'1 1 260px',cursor:'text',background:'#fff'}} />
+        <input aria-label="Move-in date" type="date" value={f.availability.match(/^\\d{4}-\\d{2}-\\d{2}$/)?f.availability:''} onChange={e=>upd('availability',e.target.value)} style={{...sel,maxWidth:155}} />
         <select style={sel} value={f.cityId} onChange={e=>updateCity(e.target.value)}>
           <option value="">Any city</option>
           {cities.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
@@ -212,7 +213,7 @@ export function SearchResults({ cities, init }: { cities: City[]; init: Record<s
       {view === 'list' && (
         <>
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:'36px 20px'}}>
-            {rentalResults.map(l=><div key={l.id} onMouseEnter={() => setActiveListingId(l.id)} onFocus={() => setActiveListingId(l.id)}><PropertyCard listing={l} onQuickView={setQuickViewId} isSaved={saved.has(l.id)} onToggle={toggle} /><Link href={`/property/${l.id}#decision-intelligence`} className="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-800 hover:bg-blue-100">Home Finder · Calculate true cost & affordability</Link></div>)}
+            {rentalResults.map(l=><div key={l.id} onMouseEnter={() => setActiveListingId(l.id)} onFocus={() => setActiveListingId(l.id)}><PropertyCard listing={l} onQuickView={setQuickViewId} isSaved={saved.has(l.id)} onToggle={toggle} />{f.purpose==='rent'&&<div className="rent-card-meta"><span>Deposit: {l.security_deposit != null ? formatPrice(l.security_deposit,'rent') : 'Confirm with owner'}</span><span>Available: {l.available_from ?? 'Confirm with owner'}</span><span>{l.updated_at ? `Last updated ${new Date(l.updated_at).toLocaleDateString('en-IN')}` : 'Availability confirmation not recorded'}</span><div><Link href={`/property/${l.id}`} className="rent-card-action">WhatsApp</Link><Link href={`/property/${l.id}`} className="rent-card-action rent-card-primary">Book a visit</Link></div></div>}<Link href={`/property/${l.id}#decision-intelligence` className="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-800 hover:bg-blue-100">Home Finder · Calculate true cost & affordability</Link></div>)}
           </div>
           <LoadMoreBtn />
         </>
@@ -231,7 +232,7 @@ export function SearchResults({ cities, init }: { cities: City[]; init: Record<s
           </div>
           <div style={{minWidth:0,order:2}}>
             <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:'20px 14px'}}>
-              {rentalResults.map(l=><div key={l.id}><PropertyCard listing={l} onQuickView={setQuickViewId} isSaved={saved.has(l.id)} onToggle={toggle} /><Link href={`/property/${l.id}#decision-intelligence`} className="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-800 hover:bg-blue-100">Home Finder · Calculate true cost & affordability</Link></div>)}
+              {rentalResults.map(l=><div key={l.id}><PropertyCard listing={l} onQuickView={setQuickViewId} isSaved={saved.has(l.id)} onToggle={toggle} />{f.purpose==='rent'&&<div className="rent-card-meta"><span>Deposit: {l.security_deposit != null ? formatPrice(l.security_deposit,'rent') : 'Confirm with owner'}</span><span>Available: {l.available_from ?? 'Confirm with owner'}</span><span>{l.updated_at ? `Last updated ${new Date(l.updated_at).toLocaleDateString('en-IN')}` : 'Availability confirmation not recorded'}</span><div><Link href={`/property/${l.id}`} className="rent-card-action">WhatsApp</Link><Link href={`/property/${l.id}`} className="rent-card-action rent-card-primary">Book a visit</Link></div></div>}<Link href={`/property/${l.id}#decision-intelligence` className="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-800 hover:bg-blue-100">Home Finder · Calculate true cost & affordability</Link></div>)}
             </div>
             <LoadMoreBtn />
             <div className="lg:hidden" style={{marginTop:20,height:460}}>
