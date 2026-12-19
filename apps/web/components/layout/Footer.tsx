@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Home } from 'lucide-react';
 const COLS = [
-  { t: 'Platform', l: [['Buy property', '/buy'], ['Rent property', '/rent'], ['New projects', '/projects'], ['Find agents', '/agents'], ['Decision Tools', '/decision-centre'], ['Home Finder Intelligence', '/home-finder'], ['About GoNest', '/about'], ['List with GoNest', '/list-with-gonest'], ['EMI calculator', '/emi']] },
+  { t: 'Platform', l: [['Rent homes', '/rent'], ['New projects', '/projects'], ['Find agents', '/agents'], ['Decision Tools', '/decision-centre'], ['Home Finder Intelligence', '/home-finder'], ['About GoNest', '/about'], ['List your flat free', '/list-with-gonest'], ['EMI calculator', '/emi']] },
   { t: 'Legal', l: [['Privacy Policy', '/privacy'], ['Terms of Use', '/terms'], ['Contact Us', '/contact']] },
   { t: 'Account', l: [['Sign in', '/auth'], ['Saved homes', '/saved'], ['Dashboard', '/dashboard']] },
 ];
@@ -12,10 +12,10 @@ export function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
           <div className="col-span-2">
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center"><Home className="text-white" style={{ width: 18, height: 18 }} /></div>
+              <div className="w-9 h-9 bg-[#0F4A44] rounded-xl flex items-center justify-center"><Home className="text-white" style={{ width: 18, height: 18 }} /></div>
               <span className="text-xl font-extrabold text-white" style={{ fontFamily: 'var(--font-manrope), var(--font-display)' }}>GoNest</span>
             </div>
-            <p className="text-sm leading-relaxed max-w-xs">Explore homes to buy or rent across Mumbai, Bengaluru, Delhi NCR, Pune and Hyderabad. Listing availability and verification status are shown transparently.</p>
+            <p className="text-sm leading-relaxed max-w-xs">A clearer way to find rental homes and new flats in Thane. Rent, deposit and availability details shown transparently.</p>
           </div>
           {COLS.map(c => (
             <div key={c.t}>
